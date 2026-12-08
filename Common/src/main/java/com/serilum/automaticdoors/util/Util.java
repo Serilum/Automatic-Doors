@@ -4,9 +4,17 @@ import com.serilum.automaticdoors.config.ConfigHandler;
 import com.serilum.automaticdoors.events.DoorEvent;
 import com.natamus.collective.functions.TaskFunctions;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,6 +24,10 @@ public class Util {
 	
 	public static Boolean isDoor(Block block) {
 		if (block instanceof DoorBlock) {
+			if (canBeLocked(block)) {
+				return false;
+			}
+
 			if (!ConfigHandler.shouldOpenIronDoors) {
 				String name = block.toString().toLowerCase();
 				return !name.contains("iron");
@@ -24,7 +36,44 @@ public class Util {
 		}
 		return false;
 	}
-	
+
+	public static boolean isFenceGate(Block block) {
+		if (!ConfigHandler.shouldOpenFenceGates) {
+			return false;
+		}
+
+		return block instanceof FenceGateBlock && !canBeLocked(block);
+	}
+
+	public static boolean canBeLocked(Block door) {
+		return door instanceof EntityBlock;
+	}
+
+	public static void openFenceGate(Level level, BlockPos pos, BlockState state, Player player) {
+		if (state.getValue(FenceGateBlock.OPEN)) {
+			return;
+		}
+
+		Direction walkingDirection = player.getDirection();
+		if (state.getValue(FenceGateBlock.FACING) == walkingDirection.getOpposite()) {
+			state = state.setValue(FenceGateBlock.FACING, walkingDirection);
+		}
+
+		level.setBlock(pos, state.setValue(FenceGateBlock.OPEN, true), 10);
+		level.playSound(null, pos, SoundEvents.FENCE_GATE_OPEN, SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.1F + 0.9F);
+		level.gameEvent(player, GameEvent.BLOCK_OPEN, pos);
+	}
+
+	public static void closeFenceGate(Level level, BlockPos pos, BlockState state) {
+		if (!state.getValue(FenceGateBlock.OPEN)) {
+			return;
+		}
+
+		level.setBlock(pos, state.setValue(FenceGateBlock.OPEN, false), 10);
+		level.playSound(null, pos, SoundEvents.FENCE_GATE_CLOSE, SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.1F + 0.9F);
+		level.gameEvent(null, GameEvent.BLOCK_CLOSE, pos);
+	}
+
 	public static void delayDoorClose(Level level, BlockPos pos) {
 		if (pos == null) {
 			return;
@@ -36,7 +85,7 @@ public class Util {
 		
 		runnables.add(pos);
 		if (!level.isClientSide()) {
-			TaskFunctions.enqueueCollectiveTask(level.getServer(), () -> {
+			TaskFunctions.enqueueCollectiveServerTask(level.getServer(), () -> {
 				if (!DoorEvent.toclosedoors.get(level).contains(pos) && !DoorEvent.newclosedoors.get(level).contains(pos)) {
 					DoorEvent.newclosedoors.get(level).add(pos);
 				}
