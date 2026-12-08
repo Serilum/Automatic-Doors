@@ -43,7 +43,7 @@ public class DoorEvent {
 
 			BlockState state = level.getBlockState(bp);
 			Block block = state.getBlock();
-			if (!Util.isDoor(block)) {
+			if (!Util.isDoor(block) && !Util.isFenceGate(block)) {
 				closetoremove.add(bp);
 				continue;
 			}
@@ -65,17 +65,24 @@ public class DoorEvent {
 				}
 			}
 
-			if (canclose) {
+			if (!canclose) {
+				continue;
+			}
+
+			if (Util.isFenceGate(block)) {
+				Util.closeFenceGate(level, bp, state);
+			}
+			else {
 				for (BlockPos aroundpos : BlockPos.betweenClosed(bp.getX() - 1, bp.getY(), bp.getZ() - 1, bp.getX() + 1, bp.getY(), bp.getZ() + 1)) {
 					BlockState aroundstate = level.getBlockState(aroundpos);
 					Block aroundblock = aroundstate.getBlock();
 					if (Util.isDoor(aroundblock)) {
-						((DoorBlock) block).setOpen(null, level, aroundstate, aroundpos, false); // toggleDoor
+						((DoorBlock) aroundblock).setOpen(null, level, aroundstate, aroundpos, false); // toggleDoor
 					}
 				}
-
-				closetoremove.add(bp);
 			}
+
+			closetoremove.add(bp);
 		}
 
 		if (closetoremove.size() > 0) {
@@ -114,6 +121,21 @@ public class DoorEvent {
 				((DoorBlock)block).setOpen(null, level, state, np, true); // toggleDoor
 				Util.delayDoorClose(level, np.immutable());
 			}
+		}
+
+		BlockPos feetPos = player.blockPosition();
+		for (BlockPos gatePos : BlockPos.betweenClosed(feetPos.getX() - 1, feetPos.getY(), feetPos.getZ() - 1, feetPos.getX() + 1, feetPos.getY(), feetPos.getZ() + 1)) {
+			BlockState gateState = level.getBlockState(gatePos);
+			if (!Util.isFenceGate(gateState.getBlock())) {
+				continue;
+			}
+
+			if (HashMapFunctions.computeIfAbsent(toclosedoors, level, k -> new ArrayList<>()).contains(gatePos) || HashMapFunctions.computeIfAbsent(newclosedoors, level, k -> new ArrayList<>()).contains(gatePos)) {
+				continue;
+			}
+
+			Util.openFenceGate(level, gatePos, gateState, player);
+			Util.delayDoorClose(level, gatePos.immutable());
 		}
 	}
 }
