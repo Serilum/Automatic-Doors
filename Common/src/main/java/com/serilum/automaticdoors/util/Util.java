@@ -2,7 +2,7 @@ package com.serilum.automaticdoors.util;
 
 import com.serilum.automaticdoors.config.ConfigHandler;
 import com.serilum.automaticdoors.events.DoorEvent;
-import com.natamus.collective.functions.TaskFunctions;
+import com.serilum.collective.functions.TaskFunctions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;

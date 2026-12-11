@@ -1,6 +1,6 @@
 package com.serilum.automaticdoors.config;
 
-import com.natamus.collective.config.DuskConfig;
+import com.serilum.collective.config.DuskConfig;
 import com.serilum.automaticdoors.util.Reference;
 
 import java.util.Arrays;
