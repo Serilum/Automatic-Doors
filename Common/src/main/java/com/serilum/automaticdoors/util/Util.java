@@ -23,8 +23,8 @@ public class Util {
 	private static final List<BlockPos> runnables = new ArrayList<BlockPos>();
 	
 	public static Boolean isDoor(Block block) {
-		if (block instanceof DoorBlock) {
-			if (canBeLocked(block)) {
+		if (block instanceof DoorBlock doorBlock) {
+			if (isLockableDoor(doorBlock)) {
 				return false;
 			}
 
@@ -47,6 +47,10 @@ public class Util {
 
 	public static boolean canBeLocked(Block door) {
 		return door instanceof EntityBlock;
+	}
+
+	public static boolean isLockableDoor(DoorBlock doorBlock) {
+		return canBeLocked(doorBlock) && !doorBlock.type().canOpenByHand();
 	}
 
 	public static void openFenceGate(Level level, BlockPos pos, BlockState state, Player player) {
