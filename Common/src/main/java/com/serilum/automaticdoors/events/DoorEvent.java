@@ -2,17 +2,15 @@ package com.serilum.automaticdoors.events;
 
 import com.serilum.automaticdoors.config.ConfigHandler;
 import com.serilum.automaticdoors.util.Util;
+import com.natamus.collective.functions.BlockPosFunctions;
 import com.natamus.collective.functions.HashMapFunctions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -49,20 +47,17 @@ public class DoorEvent {
 			}
 
 			boolean canclose = true;
-			for (Entity entity : level.getEntities(null, new AABB(bp.getX() - 2, bp.getY() - 1, bp.getZ() - 2, bp.getX() + 2, bp.getY() + 1, bp.getZ() + 2))) {
-				if (entity instanceof Player) {
-					Player player = (Player)entity;
-					BlockPos ppos = player.blockPosition();
-
-					if (ppos.closerThan(bp, 3)) {
-						if (ConfigHandler.preventOpeningOnSneak && player.isCrouching()) {
-							continue;
-						}
-
-						canclose = false;
-						break;
-					}
+			for (ServerPlayer player : level.players()) {
+				if (!BlockPosFunctions.withinDistance(player, bp, 3)) {
+					continue;
 				}
+
+				if (ConfigHandler.preventOpeningOnSneak && player.isCrouching()) {
+					continue;
+				}
+
+				canclose = false;
+				break;
 			}
 
 			if (!canclose) {
@@ -107,8 +102,8 @@ public class DoorEvent {
 			}
 		}
 
-		BlockPos ppos = player.blockPosition().above().immutable();
-		Iterator<BlockPos> it1 = BlockPos.betweenClosedStream(ppos.getX()-1, ppos.getY(), ppos.getZ()-1, ppos.getX()+1, ppos.getY(), ppos.getZ()+1).iterator();
+		BlockPos headPos = player.getOnPos().above(2);
+		Iterator<BlockPos> it1 = BlockPos.betweenClosedStream(headPos.getX()-1, headPos.getY(), headPos.getZ()-1, headPos.getX()+1, headPos.getY(), headPos.getZ()+1).iterator();
 		while (it1.hasNext()) {
 			BlockPos np = it1.next();
 			BlockState state = level.getBlockState(np);
@@ -123,7 +118,7 @@ public class DoorEvent {
 			}
 		}
 
-		BlockPos feetPos = player.blockPosition();
+		BlockPos feetPos = player.getOnPos().above();
 		for (BlockPos gatePos : BlockPos.betweenClosed(feetPos.getX() - 1, feetPos.getY(), feetPos.getZ() - 1, feetPos.getX() + 1, feetPos.getY(), feetPos.getZ() + 1)) {
 			BlockState gateState = level.getBlockState(gatePos);
 			if (!Util.isFenceGate(gateState.getBlock())) {

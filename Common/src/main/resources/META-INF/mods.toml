@@ -6,7 +6,7 @@ logoFile="icon.png"
 
 [[mods]]
 modId="automaticdoors"
-version="5.2"
+version="5.3"
 displayName="Automatic Doors"
 displayURL="https://serilum.com/mod/automatic-doors"
 authors="Serilum"
@@ -23,7 +23,7 @@ If you would like to contribute too, check out https://serilum.com/donate Apprec
     modId="collective"
     type="required"
     mandatory=true
-    versionRange="[8.88,)"
+    versionRange="[9.1,)"
     ordering="NONE"
     side="BOTH"
 
