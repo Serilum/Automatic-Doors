@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -51,6 +52,33 @@ public class Util {
 
 	public static boolean isLockableDoor(DoorBlock doorBlock) {
 		return canBeLocked(doorBlock) && !doorBlock.type().canOpenByHand();
+	}
+
+	public static BlockPos getFeetPos(Level level, Player player) {
+		if (!player.onGround()) {
+			return player.blockPosition();
+		}
+
+		BlockPos standingOnPos = player.getOnPos();
+		if (isLowerThanFullBlock(level, standingOnPos)) {
+			return standingOnPos;
+		}
+
+		return standingOnPos.above();
+	}
+
+	public static boolean isLowerThanFullBlock(Level level, BlockPos pos) {
+		double blockHeight = getBlockHeight(level, pos);
+		return blockHeight > 0 && blockHeight < 1.0;
+	}
+
+	public static double getBlockHeight(Level level, BlockPos pos) {
+		VoxelShape collisionShape = level.getBlockState(pos).getCollisionShape(level, pos);
+		if (collisionShape.isEmpty()) {
+			return 0;
+		}
+
+		return collisionShape.max(Direction.Axis.Y);
 	}
 
 	public static void openFenceGate(Level level, BlockPos pos, BlockState state, Player player) {
