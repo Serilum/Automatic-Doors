@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "automaticdoors",
-  "version": "5.3",
+  "version": "5.4",
 
   "name": "Automatic Doors",
   "description": "Automatically opens doors in front of the player and closes them with a configurable delay.",
@@ -23,7 +23,7 @@
     "fabric-api": "*",
     "minecraft": ">=26.3",
     "java": ">=25",
-    "collective": ">=9.1"
+    "collective": ">=9.3"
   },
 
   "custom": {
@@ -44,6 +44,7 @@
 	  " aternosorg",
 	  " Cherriesaurus",
 	  " Linda Jansen",
+	  " losivart",
 	  " MWS",
 	  " Tyler Behl"
   ]
