@@ -102,7 +102,8 @@ public class DoorEvent {
 			}
 		}
 
-		BlockPos headPos = player.getOnPos().above(2);
+		BlockPos feetPos = Util.getFeetPos(level, player);
+		BlockPos headPos = feetPos.above();
 		Iterator<BlockPos> it1 = BlockPos.betweenClosedStream(headPos.getX()-1, headPos.getY(), headPos.getZ()-1, headPos.getX()+1, headPos.getY(), headPos.getZ()+1).iterator();
 		while (it1.hasNext()) {
 			BlockPos np = it1.next();
@@ -118,7 +119,6 @@ public class DoorEvent {
 			}
 		}
 
-		BlockPos feetPos = player.getOnPos().above();
 		for (BlockPos gatePos : BlockPos.betweenClosed(feetPos.getX() - 1, feetPos.getY(), feetPos.getZ() - 1, feetPos.getX() + 1, feetPos.getY(), feetPos.getZ() + 1)) {
 			BlockState gateState = level.getBlockState(gatePos);
 			if (!Util.isFenceGate(gateState.getBlock())) {
